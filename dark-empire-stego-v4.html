@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<meta name="theme-color" content="#05070c" />
+<title>Dark Empire | Stego & Spy Detector</title>
+<link rel="icon" href="https://files.catbox.moe/ec53y6.jpg" />
+<link rel="apple-touch-icon" href="https://files.catbox.moe/ec53y6.jpg" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@700;900&display=swap" rel="stylesheet" />
+<style>
+:root{--bg:#05070c;--bg2:#0a0f19;--card:rgba(12,18,30,.82);--line:rgba(255,255,255,.09);--text:#e8eefc;--muted:#8794ad;--accent:#00ff88;--accent2:#00c2ff;--glow:rgba(0,255,136,.28);--danger:#ff3b5c;--ink:#03110a;--mono:'JetBrains Mono','Fira Code','Courier New',ui-monospace,monospace;--brand:'Orbitron','Eurostile','Arial Black',system-ui,sans-serif}
+[data-theme=neon]{--accent:#00ff88;--accent2:#00c2ff;--glow:rgba(0,255,136,.28);--ink:#03110a}
+[data-theme=ice]{--accent:#38bdf8;--accent2:#6366f1;--glow:rgba(56,189,248,.3);--ink:#021018}
+[data-theme=royal]{--accent:#a78bfa;--accent2:#f472b6;--glow:rgba(167,139,250,.32);--ink:#0d0620}
+[data-theme=crimson]{--accent:#ff4d6d;--accent2:#ff9e00;--glow:rgba(255,77,109,.32);--ink:#1a0208;--bg:#090407;--bg2:#12080c}
+[data-theme=gold]{--accent:#fbbf24;--accent2:#f97316;--glow:rgba(251,191,36,.3);--ink:#1a1100;--bg:#090703;--bg2:#130f09}
+[data-theme=candy]{--accent:#ff5ecb;--accent2:#7c5cff;--glow:rgba(255,94,203,.32);--ink:#1c0215;--bg:#0a050f;--bg2:#130a19}
+[data-theme=aqua]{--accent:#2dd4bf;--accent2:#34d399;--glow:rgba(45,212,191,.3);--ink:#021411;--bg:#030f0e;--bg2:#071819}
+[data-theme=sunset]{--accent:#ff7a3d;--accent2:#ff3d81;--glow:rgba(255,122,61,.32);--ink:#1a0800;--bg:#0b0606;--bg2:#150c0b}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;font-family:'Segoe UI',system-ui,sans-serif}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden;padding:calc(66px + env(safe-area-inset-top)) 14px calc(14px + env(safe-area-inset-bottom));transition:background .5s}
+body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:50;background:repeating-linear-gradient(0deg,rgba(0,0,0,.14) 0 1px,transparent 1px 3px);opacity:.5}
+.bg{position:fixed;inset:0;z-index:-1;overflow:hidden;background:radial-gradient(120% 70% at 50% 0%,var(--bg2),var(--bg))}
+#rain{position:absolute;inset:0;width:100%;height:100%;opacity:.2}
+.orb{position:absolute;border-radius:50%;filter:blur(80px);animation:drift 14s ease-in-out infinite;transition:background .6s}
+.o1{width:280px;height:280px;background:var(--accent);top:-80px;left:-90px;opacity:.4}
+.o2{width:320px;height:320px;background:var(--accent2);bottom:8%;right:-120px;opacity:.35;animation-delay:-5s}
+.grid{position:absolute;left:-50%;right:-50%;bottom:-8%;height:50%;background:linear-gradient(var(--glow) 1px,transparent 1px),linear-gradient(90deg,var(--glow) 1px,transparent 1px);background-size:44px 44px;transform:perspective(400px) rotateX(62deg);animation:gm 4s linear infinite;-webkit-mask-image:linear-gradient(transparent,#000 75%);mask-image:linear-gradient(transparent,#000 75%);opacity:.5}
+@keyframes gm{to{background-position:0 44px}}
+@keyframes drift{0%,100%{transform:translate(0,0)}50%{transform:translate(34px,-46px)}}
+.wrap{max-width:600px;margin:0 auto}
+/* top bar */
+.top{position:fixed;top:0;left:0;right:0;z-index:40;display:flex;align-items:center;justify-content:space-between;padding:calc(8px + env(safe-area-inset-top)) 14px 8px;background:rgba(5,8,14,.72);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:9px;cursor:pointer}
+.brand img{width:32px;height:32px;border-radius:50%;box-shadow:0 0 14px var(--glow);border:1px solid var(--accent2)}
+.brand span{font-family:var(--brand);font-weight:900;font-size:.98rem;letter-spacing:2px;text-transform:uppercase;background:linear-gradient(100deg,#fff 0%,var(--accent2) 45%,var(--accent) 100%);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;filter:drop-shadow(0 0 8px var(--glow));position:relative}
+.brand span::after{content:"";position:absolute;left:0;right:0;bottom:-3px;height:2px;border-radius:2px;background:linear-gradient(90deg,var(--accent2),var(--accent),transparent)}
+.tbar{display:flex;gap:8px}
+.tbtn{width:40px;height:40px;border-radius:13px;border:1px solid var(--accent);background:linear-gradient(135deg,color-mix(in srgb,var(--accent) 22%,transparent),color-mix(in srgb,var(--accent2) 14%,transparent));color:var(--accent);font-size:1.1rem;cursor:pointer;box-shadow:0 0 18px var(--glow);transition:.2s}
+.tbtn:active{transform:scale(.92)}
+.pop{position:fixed;top:calc(58px + env(safe-area-inset-top));right:12px;z-index:45;width:236px;padding:14px;border-radius:18px;background:rgba(8,12,20,.94);border:1px solid var(--accent);box-shadow:0 18px 44px rgba(0,0,0,.6),0 0 28px var(--glow);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);opacity:0;transform:translateY(-10px) scale(.96);pointer-events:none;transition:.25s}
+.pop.show{opacity:1;transform:none;pointer-events:auto}
+.pop h4{font-family:var(--mono);font-size:.7rem;color:var(--muted);letter-spacing:1.5px;margin-bottom:10px}
+.sw{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.dot{aspect-ratio:1;border-radius:14px;border:2px solid transparent;cursor:pointer;background:linear-gradient(135deg,var(--a),var(--b));box-shadow:0 4px 10px rgba(0,0,0,.5);transition:.2s;position:relative}
+.dot.on{border-color:#fff;transform:scale(1.1);box-shadow:0 0 16px var(--a)}
+.dot.on::after{content:"✓";position:absolute;inset:0;display:grid;place-items:center;color:#fff;font-weight:900;text-shadow:0 1px 3px #000}
+.tname{margin-top:10px;font-family:var(--mono);font-size:.72rem;color:var(--accent);text-align:center;text-transform:uppercase;letter-spacing:2px}
+/* hero */
+.hero{text-align:center;padding:6px 0 4px}
+.scene{position:relative;width:250px;height:250px;margin:6px auto 12px}
+.floor{position:absolute;left:50%;bottom:-6px;width:170px;height:26px;margin-left:-85px;border-radius:50%;background:radial-gradient(ellipse,var(--glow),transparent 70%);filter:blur(4px);animation:pulse 3s ease-in-out infinite}
+.rays{position:absolute;inset:-20px;border-radius:50%;background:repeating-conic-gradient(from 0deg,var(--glow) 0 4deg,transparent 4deg 18deg);-webkit-mask-image:radial-gradient(circle,transparent 42%,#000 50%,transparent 72%);mask-image:radial-gradient(circle,transparent 42%,#000 50%,transparent 72%);animation:spin 40s linear infinite;opacity:.7}
+.beam{position:absolute;inset:0;border-radius:50%;background:conic-gradient(from 0deg,transparent 0 78%,var(--glow) 92%,transparent);animation:spin 5s linear infinite;filter:blur(9px)}
+.halo{position:absolute;inset:34px;border-radius:50%;background:radial-gradient(circle,var(--glow),transparent 68%);animation:pulse 3s ease-in-out infinite}
+.tick{position:absolute;inset:26px;border-radius:50%;background:repeating-conic-gradient(var(--accent) 0 1.2deg,transparent 1.2deg 6deg);-webkit-mask-image:radial-gradient(circle,transparent 66%,#000 68%,#000 74%,transparent 76%);mask-image:radial-gradient(circle,transparent 66%,#000 68%,#000 74%,transparent 76%);animation:spin 20s linear infinite reverse;opacity:.8}
+.ring{position:absolute;inset:44px;border-radius:50%;background:conic-gradient(var(--accent),transparent 28%,var(--accent2),transparent 62%,var(--accent));animation:spin 7s linear infinite reverse;filter:drop-shadow(0 0 12px var(--accent))}
+.ring::after{content:"";position:absolute;inset:4px;border-radius:50%;background:var(--bg2)}
+.logo{position:absolute;inset:55px;width:calc(100% - 110px);height:calc(100% - 110px);border-radius:50%;object-fit:cover;animation:spin 14s linear infinite;box-shadow:0 0 34px var(--glow),inset 0 0 20px rgba(0,0,0,.5)}
+.orbit{position:absolute;border-radius:50%;border:1px dashed var(--glow)}
+.orbit i{position:absolute;margin:-10px 0 0 -10px;width:20px;height:20px;line-height:20px;text-align:center;font-style:normal;font-size:16px;filter:drop-shadow(0 0 6px var(--accent))}
+.orbit.a{inset:4px;animation:spin 18s linear infinite}
+.orbit.b{inset:22px;animation:spin 11s linear infinite reverse;border-style:dotted}
+.orbit.a i,.orbit.b i{animation:spin 18s linear infinite reverse}
+.orbit.b i{animation-duration:11s;animation-direction:normal}
+.orbit i:nth-child(1){top:0;left:50%}.orbit i:nth-child(2){top:50%;left:100%}.orbit i:nth-child(3){top:100%;left:50%}.orbit i:nth-child(4){top:50%;left:0}
+.orbit.b i:nth-child(1){top:14.6%;left:14.6%}.orbit.b i:nth-child(2){top:14.6%;left:85.4%}.orbit.b i:nth-child(3){top:85.4%;left:85.4%}.orbit.b i:nth-child(4){top:85.4%;left:14.6%}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes pulse{0%,100%{opacity:.55;transform:scale(.96)}50%{opacity:1;transform:scale(1.08)}}
+@keyframes tw{0%,100%{opacity:.2;transform:scale(.6)}50%{opacity:1;transform:scale(1.3)}}
+h1{font-family:var(--brand);font-weight:900;font-size:1.6rem;letter-spacing:5px;text-transform:uppercase;background:linear-gradient(100deg,#fff,var(--accent2) 40%,var(--accent));-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;filter:drop-shadow(0 0 16px var(--glow))}
+.term{margin:12px auto 0;display:inline-block;font-family:var(--mono);font-size:.74rem;color:var(--muted);background:rgba(0,0,0,.4);border:1px solid var(--line);border-radius:10px;padding:8px 12px;min-height:34px}
+.term b{color:var(--accent)}.cur{color:var(--accent);animation:bl 1s steps(2) infinite}
+@keyframes bl{50%{opacity:0}}
+.chips{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin-top:12px}
+.chip{font-family:var(--mono);font-size:.66rem;padding:5px 10px;border-radius:20px;border:1px solid var(--line);background:rgba(255,255,255,.04);color:var(--muted)}
+.chip i{display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--accent);box-shadow:0 0 8px var(--accent);margin-right:6px;animation:tw 1.6s infinite}
+.sect{font-family:var(--mono);font-size:.74rem;letter-spacing:2px;color:var(--accent);margin:24px 2px 12px;display:flex;align-items:center;gap:10px}
+.sect::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,var(--accent),transparent)}
+/* tool grid */
+.tgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px;perspective:1000px}
+.tcard{position:relative;text-align:left;border:1px solid transparent;border-radius:18px;padding:14px 13px 13px;color:var(--text);cursor:pointer;background:linear-gradient(var(--card),var(--card)) padding-box,linear-gradient(135deg,var(--accent),transparent 45%,var(--accent2)) border-box;box-shadow:0 12px 28px rgba(0,0,0,.5);transition:transform .2s;overflow:hidden;min-height:150px;display:flex;flex-direction:column;gap:4px}
+.tcard::before{content:"";position:absolute;width:120px;height:120px;right:-40px;top:-40px;background:radial-gradient(var(--glow),transparent 70%);transition:.4s}
+.tcard:active{transform:scale(.96)}.tcard:hover::before{transform:scale(1.5)}
+.idx{font-family:var(--mono);font-size:.64rem;color:var(--muted)}
+.ic{font-size:1.9rem;filter:drop-shadow(0 0 10px var(--accent));margin:4px 0}
+.tcard b{font-size:.95rem}.tcard small{font-size:.72rem;color:var(--muted);line-height:1.35}
+.go{margin-top:auto;font-family:var(--mono);font-size:.68rem;color:var(--accent);font-weight:700;padding-top:6px}
+/* tool view */
+#view{display:none}
+.nav{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.back{border:1px solid var(--accent);background:transparent;color:var(--accent);font-family:var(--mono);font-size:.74rem;font-weight:700;padding:9px 13px;border-radius:11px;cursor:pointer}
+.crumb{font-family:var(--mono);font-size:.74rem;color:var(--muted)}.crumb b{color:var(--accent)}
+.win{border-radius:18px;border:1px solid var(--line);background:var(--card);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:0 16px 40px rgba(0,0,0,.5),0 0 30px var(--glow);overflow:hidden;animation:in .4s ease}
+.wbar{display:flex;align-items:center;gap:6px;padding:10px 13px;background:rgba(0,0,0,.35);border-bottom:1px solid var(--line);font-family:var(--mono);font-size:.7rem;color:var(--muted)}
+.wbar i{width:10px;height:10px;border-radius:50%}.wbar i:nth-child(1){background:#ff5f56}.wbar i:nth-child(2){background:#ffbd2e}.wbar i:nth-child(3){background:#27c93f}.wbar span{margin-left:8px}
+.wbody{padding:16px}
+.panel{display:none}.panel.on{display:block}
+@keyframes in{from{opacity:0;transform:translateY(14px) rotateX(8deg)}to{opacity:1;transform:none}}
+.tt{font-size:1.05rem;color:var(--accent);margin-bottom:2px}.ts{font-size:.76rem;color:var(--muted)}
+label{display:block;font-family:var(--mono);font-size:.72rem;color:var(--muted);margin:14px 0 6px}
+label::before{content:"$ ";color:var(--accent)}
+textarea,input[type=file]{width:100%;background:rgba(2,4,9,.8);border:1px solid var(--line);color:var(--text);border-radius:12px;padding:11px;font-size:.88rem;font-family:var(--mono);outline:none;resize:vertical;transition:.2s}
+textarea:focus{border-color:var(--accent);box-shadow:0 0 14px var(--glow)}
+input[type=file]::file-selector-button{background:var(--accent);color:var(--ink);border:0;border-radius:8px;padding:6px 10px;margin-right:10px;font-weight:700}
+.btn{width:100%;margin-top:16px;padding:14px;border:0;border-radius:13px;font-family:var(--mono);font-weight:800;font-size:.86rem;letter-spacing:1px;cursor:pointer;color:var(--ink);background:linear-gradient(135deg,var(--accent),var(--accent2));box-shadow:0 6px 0 color-mix(in srgb,var(--accent) 45%,#000),0 12px 24px var(--glow);transition:.12s;display:block;text-align:center;text-decoration:none}
+.btn:active{transform:translateY(5px);box-shadow:0 1px 0 color-mix(in srgb,var(--accent) 45%,#000)}
+.btn:disabled{opacity:.55}
+.btn.ghost{background:transparent;color:var(--accent);border:1px solid var(--accent);box-shadow:none;margin-top:10px}
+.out{display:none;margin-top:16px;padding:13px;border-radius:14px;border:1px solid var(--accent);background:rgba(0,0,0,.45);font-size:.86rem;word-break:break-word;box-shadow:inset 0 0 20px var(--glow)}
+.out.show{display:block;animation:in .4s}
+.out::before{content:"> OUTPUT";display:block;font-family:var(--mono);font-size:.64rem;letter-spacing:2px;color:var(--accent);margin-bottom:9px}
+.out textarea{margin-top:4px}
+.badge{display:inline-block;padding:4px 11px;border-radius:8px;font-family:var(--mono);font-size:.7rem;font-weight:800;margin-bottom:8px}
+.ok{background:color-mix(in srgb,var(--accent) 18%,transparent);color:var(--accent)}.bad{background:rgba(255,59,92,.18);color:var(--danger)}
+.line{font-size:.82rem;color:var(--muted);margin-top:6px}.line b{color:var(--text)}
+.secret{color:#fff;font-size:.95rem;margin-top:4px;font-family:var(--mono)}
+/* share */
+.share{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
+.share button{padding:10px 4px;border-radius:11px;border:1px solid var(--line);background:rgba(255,255,255,.05);color:var(--text);font-family:var(--mono);font-size:.7rem;font-weight:700;cursor:pointer;transition:.15s}
+.share button:active{transform:scale(.94)}
+.share .wa2{background:linear-gradient(135deg,#25d366,#128c7e);border-color:transparent;color:#fff}
+.share .tg{background:linear-gradient(135deg,#2aabee,#229ed9);border-color:transparent;color:#fff}
+.share.one{grid-template-columns:1fr}
+.tip{font-size:.72rem;color:var(--muted);margin-top:10px;padding:8px 10px;border-left:2px solid var(--accent);background:rgba(255,255,255,.03);border-radius:6px}
+/* history */
+.hhead{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.hclear{border:1px solid var(--danger);background:transparent;color:var(--danger);font-family:var(--mono);font-size:.66rem;font-weight:700;padding:5px 10px;border-radius:8px;cursor:pointer}
+.hitem{display:flex;gap:10px;align-items:center;padding:10px;margin-top:8px;border-radius:12px;border:1px solid var(--line);background:rgba(255,255,255,.04);cursor:pointer;transition:.15s}
+.hitem:active{transform:scale(.98);border-color:var(--accent)}
+.htag{flex:0 0 auto;font-family:var(--mono);font-size:.62rem;font-weight:800;padding:4px 7px;border-radius:7px;background:color-mix(in srgb,var(--accent) 18%,transparent);color:var(--accent)}
+.hmid{flex:1;min-width:0}.hmid p{font-size:.8rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.hmid small{font-size:.66rem;color:var(--muted);font-family:var(--mono)}
+.hdel{flex:0 0 auto;border:0;background:transparent;color:var(--muted);font-size:1rem;cursor:pointer;padding:4px}
+.hempty{font-family:var(--mono);font-size:.76rem;color:var(--muted);text-align:center;padding:14px 0}
+/* boxes */
+.box{border-radius:18px;padding:16px;margin-top:14px;border:1px solid transparent;background:linear-gradient(var(--card),var(--card)) padding-box,linear-gradient(135deg,var(--accent),transparent 40%,var(--accent2)) border-box;box-shadow:0 12px 30px rgba(0,0,0,.45)}
+.box h3{font-family:var(--mono);font-size:.82rem;letter-spacing:1.5px;color:var(--accent);margin-bottom:10px;text-transform:uppercase}
+.step{display:flex;gap:10px;align-items:flex-start;padding:7px 0;font-size:.82rem;color:var(--muted)}
+.step b{flex:0 0 22px;height:22px;border-radius:7px;background:var(--accent);color:var(--ink);display:grid;place-items:center;font-family:var(--mono);font-size:.7rem}
+.row{display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-bottom:1px solid var(--line);font-size:.84rem}.row:last-child{border:0}.row span{color:var(--muted)}.row b{text-align:right}
+.owner{display:flex;gap:14px;align-items:center}
+.owner img{width:64px;height:64px;border-radius:50%;border:2px solid var(--accent);box-shadow:0 0 22px var(--glow)}
+.owner h4{font-size:1rem}.owner p{font-size:.76rem;color:var(--muted);margin-top:2px;font-family:var(--mono)}
+.mods{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+.mods div{background:rgba(255,255,255,.04);border:1px solid var(--line);border-radius:12px;padding:9px;font-size:.72rem;color:var(--muted)}.mods b{display:block;color:var(--text);font-size:.78rem;margin-bottom:2px}
+.wa{background:linear-gradient(135deg,#25d366,#128c7e);color:#fff;box-shadow:0 6px 0 #0b6b5c,0 12px 26px rgba(37,211,102,.35);font-size:.95rem;animation:wp 2.2s infinite;margin-top:22px}
+.wa:active{box-shadow:0 1px 0 #0b6b5c}
+@keyframes wp{50%{filter:brightness(1.18)}}
+footer{text-align:center;font-family:var(--mono);font-size:.72rem;color:var(--muted);padding:18px 0 14px;line-height:1.8}footer b{color:var(--accent)}
+#toast{position:fixed;bottom:calc(22px + env(safe-area-inset-bottom));left:50%;transform:translate(-50%,20px);background:linear-gradient(135deg,var(--accent),var(--accent2));color:var(--ink);padding:9px 20px;border-radius:24px;font-size:.8rem;font-weight:800;font-family:var(--mono);opacity:0;pointer-events:none;transition:.3s;z-index:99;box-shadow:0 8px 24px var(--glow)}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+</head>
+<body>
+<div class="bg"><canvas id="rain"></canvas><div class="orb o1"></div><div class="orb o2"></div><div class="grid"></div></div>
+
+<div class="top">
+  <div class="brand" onclick="location.hash=''"><img src="https://files.catbox.moe/ec53y6.jpg" alt="" onerror="this.style.display='none'" /><span>Dark Empire</span></div>
+  <div class="tbar"><button class="tbtn" id="sbtn" aria-label="Sound">🔊</button><button class="tbtn" id="tbtn" aria-label="Themes">🎨</button></div>
+</div>
+<div class="pop" id="pop"><h4>// SELECT THEME</h4><div class="sw" id="sw"></div><div class="tname" id="tname">neon</div></div>
+
+<div class="wrap">
+<main id="home">
+  <section class="hero">
+    <div class="scene">
+      <div class="floor"></div><div class="rays"></div><div class="beam"></div><div class="halo"></div><div class="tick"></div>
+      <div class="orbit a"><i>🔒</i><i>🛡️</i><i>🔑</i><i>👁️</i></div>
+      <div class="orbit b"><i>✨</i><i>⭐</i><i>💫</i><i>🌙</i></div>
+      <div class="ring"></div>
+      <img class="logo" src="https://files.catbox.moe/fdkpf4.jpg" alt="Dark Empire" onerror="this.style.display='none'" />
+    </div>
+    <h1>Dark Empire</h1>
+    <div class="term"><b>root@empire</b>:~$ <span id="typed"></span><span class="cur">█</span></div>
+    <div class="chips"><span class="chip"><i></i>SYSTEM ONLINE</span><span class="chip">6 MODULES</span><span class="chip">v4.0 PREMIUM</span></div>
+  </section>
+
+  <div class="sect">// SELECT MODULE</div>
+  <div class="tgrid" id="tgrid"></div>
+
+  <div class="sect">// HISTORY</div>
+  <div class="box" style="margin-top:0"><div class="hhead"><h3 style="margin:0">🕘 Recent Activity</h3><button class="hclear" onclick="clearHist()">CLEAR</button></div><div id="hist"></div><p class="line" style="font-size:.7rem">Tap karne par text copy ho jata hai. History sirf aapke device mein save hoti hai.</p></div>
+
+  <div class="sect">// ABOUT</div>
+  <div class="box" style="margin-top:0"><h3>👑 Owner</h3>
+    <div class="owner"><img src="https://files.catbox.moe/fdkpf4.jpg" alt="" onerror="this.style.display='none'" /><div><h4>Sardar Daud Arain</h4><p>Founder • Dark Empire</p></div></div>
+    <div style="margin-top:10px"><div class="row"><span>Developer</span><b>Dark Empire</b></div><div class="row"><span>Owner</span><b>Sardar Daud Arain</b></div><div class="row"><span>Parent</span><b>Empire Tech</b></div></div>
+  </div>
+  <div class="box"><h3>🚀 Project Info</h3><p class="line" style="font-size:.86rem;color:var(--text)">A Project of <b style="color:var(--accent)">Empire Tech</b> to provide free tools for all people.</p>
+    <div class="row" style="margin-top:8px"><span>Price</span><b style="color:var(--accent)">100% FREE</b></div><div class="row"><span>Version</span><b>4.0 Premium</b></div><div class="row"><span>Platform</span><b>Mobile + Desktop</b></div>
+  </div>
+  <div class="box"><h3>🧰 Tool Info</h3>
+    <p class="line" style="font-size:.84rem">Dark Empire Stego ek free steganography toolkit hai. Is se aap text aur images ke andar secret data chhupa sakte hain, nikal sakte hain, share kar sakte hain, aur text mein chhupe invisible spy characters detect aur saaf kar sakte hain.</p>
+    <div class="mods" id="mods"></div>
+    <div class="sect" style="margin:16px 0 4px">// HOW IT WORKS</div>
+    <div class="step"><b>1</b>Upar se apna module (tool) select karein.</div>
+    <div class="step"><b>2</b>Text ya image dein aur button dabayein.</div>
+    <div class="step"><b>3</b>Output copy, download ya WhatsApp/Telegram par share karein.</div>
+  </div>
+</main>
+
+<main id="view">
+  <div class="nav"><button class="back" onclick="location.hash=''">◂ BACK</button><div class="crumb">~/tools/<b id="crumb">hide</b></div></div>
+
+  <section class="panel" id="p-hide"><div class="win"><div class="wbar"><i></i><i></i><i></i><span>text_hide.sh</span></div><div class="wbody">
+    <div class="tt">🕶️ Text Hide</div><div class="ts">Normal message ke andar secret chhupayein.</div>
+    <label>cover message (jo sab ko dikhega)</label><textarea id="enc-cover" rows="2" placeholder="e.g. Salam bhai kya haal hai"></textarea>
+    <label>secret message (jo chhupana hai)</label><textarea id="enc-secret" rows="2" placeholder="e.g. Dark Empire VIP"></textarea>
+    <button class="btn" onclick="runEncode(this)">▶ HIDE SECRET IN TEXT</button>
+    <div id="enc-result" class="out"><div class="badge ok">HIDDEN SUCCESSFULLY</div><textarea id="enc-output" rows="2" readonly></textarea><button class="btn ghost" onclick="copyValue('enc-output')">COPY SECRET MESSAGE</button>
+      <div class="share" data-src="enc-output"><button class="wa2" data-s="wa">WhatsApp</button><button class="tg" data-s="tg">Telegram</button><button data-s="more">More ↗</button></div></div>
+  </div></div></section>
+
+  <section class="panel" id="p-unhide"><div class="win"><div class="wbar"><i></i><i></i><i></i><span>text_unhide.sh</span></div><div class="wbody">
+    <div class="tt">🔓 Text Unhide</div><div class="ts">Suspicious message se hidden secret nikalen.</div>
+    <label>paste encoded message</label><textarea id="dec-input" rows="3" placeholder="Message yahan paste karein..."></textarea>
+    <button class="btn" onclick="runDecode(this)">▶ EXTRACT HIDDEN SECRET</button>
+    <div id="dec-result" class="out"></div>
+  </div></div></section>
+
+  <section class="panel" id="p-spy"><div class="win"><div class="wbar"><i></i><i></i><i></i><span>spy_detect.sh</span></div><div class="wbody">
+    <div class="tt">🕵️ Spy Detector</div><div class="ts">Zero-width aur invisible characters scan karein.</div>
+    <label>paste text to scan</label><textarea id="det-input" rows="4" placeholder="Scan karne ke liye text paste karein..."></textarea>
+    <button class="btn" onclick="runDetect(this)">▶ SCAN FOR SPY DATA</button>
+    <div id="det-result" class="out"></div>
+  </div></div></section>
+
+  <section class="panel" id="p-clean"><div class="win"><div class="wbar"><i></i><i></i><i></i><span>text_clean.sh</span></div><div class="wbody">
+    <div class="tt">🧹 Text Cleaner</div><div class="ts">Tracking aur invisible characters hata kar text safe banayein.</div>
+    <label>paste dirty text</label><textarea id="cln-input" rows="4" placeholder="Dirty text yahan paste karein..."></textarea>
+    <button class="btn" onclick="runClean(this)">▶ CLEAN & SANITIZE TEXT</button>
+    <div id="cln-result" class="out"><div id="cln-meta" class="badge ok"></div><textarea id="cln-output" rows="3" readonly></textarea><button class="btn ghost" onclick="copyValue('cln-output')">COPY CLEAN TEXT</button>
+      <div class="share" data-src="cln-output"><button class="wa2" data-s="wa">WhatsApp</button><button class="tg" data-s="tg">Telegram</button><button data-s="more">More ↗</button></div></div>
+  </div></div></section>
+
+  <section class="panel" id="p-phide"><div class="win"><div class="wbar"><i></i><i></i><i></i><span>pic_hide.sh</span></div><div class="wbody">
+    <div class="tt">🖼️ Hide in Pic</div><div class="ts">Image ke andar secret text chhupayein.</div>
+    <label>select image (max 3MB - PNG/JPG/WEBP)</label><input type="file" id="pic-enc-file" accept="image/*" />
+    <label>secret text to hide</label><textarea id="pic-enc-secret" rows="3" placeholder="Secret message likhein..."></textarea>
+    <button class="btn" onclick="runPicEncode(this)">▶ HIDE SECRET IN IMAGE</button>
+    <div id="pic-enc-result" class="out"><div class="badge ok">IMAGE READY</div><p class="line">Secret image ke andar safely chhup gaya hai.</p><a id="pic-download-link" class="btn ghost">⬇ DOWNLOAD SECRET IMAGE</a>
+      <a id="zip-link" class="btn" href="#" onclick="dlZip(event)">📦 COMPRESS & DOWNLOAD AS ZIP</a>
+      <div class="share"><button class="wa2" style="grid-column:span 2" onclick="shareZip()">📤 SHARE ZIP (WhatsApp / Telegram)</button><button onclick="sharePic()">🖼️ Image</button></div>
+      <div id="zip-info" class="line"></div>
+      <div class="tip">Tip: Photo ki tarah bhejne par WhatsApp/Telegram image compress kar dete hain aur secret ud sakta hai. <b>ZIP file Document ki tarah jati hai</b>, is liye image bilkul safe rehti hai. "Read Pic" mein ZIP seedha upload bhi kar sakte hain.</div></div>
+  </div></div></section>
+
+  <section class="panel" id="p-pread"><div class="win"><div class="wbar"><i></i><i></i><i></i><span>pic_read.sh</span></div><div class="wbody">
+    <div class="tt">🔍 Read from Pic</div><div class="ts">Encoded image se hidden secret nikalen.</div>
+    <label>select encoded image or ZIP</label><input type="file" id="pic-dec-file" accept="image/*,.zip,application/zip" />
+    <button class="btn" onclick="runPicDecode(this)">▶ EXTRACT SECRET FROM IMAGE</button>
+    <div id="pic-dec-result" class="out"></div>
+  </div></div></section>
+
+  <div class="box" id="about"></div>
+</main>
+
+<a class="btn wa" href="https://whatsapp.com/channel/0029Vb8gjZf9xVJenuXxEu15" target="_blank" rel="noopener">💬 Join me on WhatsApp</a>
+<footer>Power by <b>Dark Empire</b> • A Project of <b>Empire Tech</b><br />Owner: <b>Sardar Daud Arain</b></footer>
+</div>
+<div id="toast">Copied!</div>
+
+<script>
+const API_URL='https://dark-empire-steno-vo-01.vercel.app/api/stego';
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+function toast(m){const t=$('toast');t.textContent=m;t.classList.add('show');clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove('show'),2000)}
+const store={get(k,d){try{const v=localStorage.getItem(k);return v===null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+
+/* ---------- SOUND ---------- */
+let AC=null,soundOn=store.get('de-sound',true);
+function tone(f,d,type='sine',v=.06,t0=0){if(!soundOn)return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();
+ const o=AC.createOscillator(),g=AC.createGain(),t=AC.currentTime+t0;o.type=type;o.frequency.setValueAtTime(f,t);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+d+.02)}catch(e){}}
+const sfx={click:()=>tone(720,.05,'square',.025),open:()=>{tone(440,.09,'triangle',.05);tone(660,.12,'triangle',.05,.07)},back:()=>{tone(600,.08,'triangle',.05);tone(400,.1,'triangle',.05,.07)},
+ ok:()=>[523,659,784,1046].forEach((f,i)=>tone(f,.16,'sine',.07,i*.08)),err:()=>{tone(220,.18,'sawtooth',.05);tone(160,.25,'sawtooth',.05,.14)},theme:()=>{tone(880,.08,'sine',.06);tone(1175,.12,'sine',.06,.06)}};
+function paintSound(){$('sbtn').textContent=soundOn?'🔊':'🔇'}
+$('sbtn').onclick=()=>{soundOn=!soundOn;store.set('de-sound',soundOn);paintSound();if(soundOn)sfx.ok();toast(soundOn?'Sound ON':'Sound OFF')};paintSound();
+document.addEventListener('pointerdown',e=>{const el=e.target.closest('.btn,.tcard,.back,.share button,.hitem,.hclear,.dot,.tbtn');if(el&&el.id!=='sbtn')sfx.click()});
+
+/* ---------- TOOLS ---------- */
+const TOOLS=[
+ {id:'hide',ic:'🕶️',n:'Text Hide',d:'Message ke andar invisible secret chhupayein',about:'Aapke secret ko invisible (zero-width) characters mein badal kar normal cover message ke andar daal deta hai. Message bilkul normal dikhta hai. Output WhatsApp ya Telegram par share kar sakte hain.',steps:['Cover message likhein','Secret message likhein','Hide dabayein, phir copy ya share karein']},
+ {id:'unhide',ic:'🔓',n:'Text Unhide',d:'Hidden secret wapas nikalein',about:'Encoded message paste karein, tool us mein chhupa hua secret extract kar ke dikhata hai.',steps:['Suspicious message paste karein','Extract dabayein','Secret output mein dekhein']},
+ {id:'spy',ic:'🕵️',n:'Spy Detect',d:'Hidden characters aur risk level scan',about:'Text mein zero-width aur invisible characters dhoondta hai, unki ginti, unicode list aur risk level batata hai. Agar secret mile to preview bhi deta hai.',steps:['Text paste karein','Scan dabayein','Risk level aur unicodes dekhein']},
+ {id:'clean',ic:'🧹',n:'Cleaner',d:'Tracking aur invisible chars remove',about:'Text se saare invisible aur tracking characters hata kar saaf, safe text deta hai aur batata hai kitne characters remove hue.',steps:['Dirty text paste karein','Clean dabayein','Saaf text copy ya share karein']},
+ {id:'phide',ic:'🖼️',n:'Hide in Pic',d:'Image ke andar secret embed karein',about:'Aapki image ke pixels mein secret text embed karta hai. Image dekhne mein almost same rehti hai. Max size 3MB. Share karte waqt image ko Document/File ki tarah bhejein.',steps:['Image select karein','Secret text likhein','Hide dabayein, download ya share karein']},
+ {id:'pread',ic:'🔍',n:'Read Pic',d:'Image se hidden secret extract',about:'Dark Empire se encoded image upload karein aur us mein chhupa secret nikaal lein.',steps:['Encoded image select karein','Extract dabayein','Secret output mein dekhein']}
+];
+$('tgrid').innerHTML=TOOLS.map((t,i)=>`<button class="tcard tilt" onclick="location.hash='${t.id}'"><span class="idx">[0${i+1}]</span><span class="ic">${t.ic}</span><b>${t.n}</b><small>${t.d}</small><span class="go">OPEN ▸</span></button>`).join('');
+$('mods').innerHTML=TOOLS.map(t=>`<div><b>${t.ic} ${t.n}</b>${t.d}</div>`).join('');
+
+function route(){
+ const id=location.hash.slice(1),t=TOOLS.find(x=>x.id===id);
+ $('home').style.display=t?'none':'block';$('view').style.display=t?'block':'none';
+ document.querySelectorAll('.panel').forEach(p=>p.classList.toggle('on',!!t&&p.id==='p-'+id));
+ if(t){$('crumb').textContent=t.id;$('about').innerHTML=`<h3>ℹ️ About ${t.n}</h3><p class="line" style="font-size:.84rem">${t.about}</p><div class="sect" style="margin:14px 0 4px">// STEPS</div>`+t.steps.map((s,i)=>`<div class="step"><b>${i+1}</b>${s}</div>`).join('');sfx.open()}
+ else if(route.seen)sfx.back();
+ route.seen=1;scrollTo({top:0,behavior:'smooth'});
+}
+addEventListener('hashchange',route);route();
+
+/* ---------- THEMES ---------- */
+const TH=[['neon','#00ff88','#00c2ff'],['ice','#38bdf8','#6366f1'],['royal','#a78bfa','#f472b6'],['crimson','#ff4d6d','#ff9e00'],['gold','#fbbf24','#f97316'],['candy','#ff5ecb','#7c5cff'],['aqua','#2dd4bf','#34d399'],['sunset','#ff7a3d','#ff3d81']];
+function setTheme(n,snd){document.documentElement.setAttribute('data-theme',n);$('tname').textContent=n;document.querySelectorAll('.dot').forEach(d=>d.classList.toggle('on',d.dataset.t===n));store.set('de-theme',n);if(snd)sfx.theme()}
+TH.forEach(([n,a,b])=>{const d=document.createElement('div');d.className='dot';d.dataset.t=n;d.style.setProperty('--a',a);d.style.setProperty('--b',b);d.onclick=()=>setTheme(n,1);$('sw').appendChild(d)});
+setTheme(store.get('de-theme','neon'));
+$('tbtn').onclick=e=>{e.stopPropagation();$('pop').classList.toggle('show')};
+document.addEventListener('click',e=>{if(!$('pop').contains(e.target)&&e.target!==$('tbtn'))$('pop').classList.remove('show')});
+
+/* ---------- TYPING + RAIN + TILT ---------- */
+const PH=['./stego --init','hide --secret "Dark Empire"','scan --spy-chars','share --whatsapp --telegram','encode --image','access granted ✔'];
+let pi=0,ci=0,del=false;
+(function ty(){const w=PH[pi];$('typed').textContent=w.slice(0,ci);
+ if(!del&&ci===w.length){del=true;return setTimeout(ty,1400)}
+ if(del&&ci===0){del=false;pi=(pi+1)%PH.length}
+ ci+=del?-1:1;setTimeout(ty,del?25:70)})();
+(function(){const c=$('rain'),x=c.getContext('2d');let w,h,cols,y;const ch='01ABCDEF<>/{}#$%'.split('');
+ function rs(){w=c.width=innerWidth;h=c.height=innerHeight;cols=Math.floor(w/20);y=Array(cols).fill(0).map(()=>Math.random()*h/20)}
+ rs();addEventListener('resize',rs);let last=0;
+ function dr(t){requestAnimationFrame(dr);if(t-last<55)return;last=t;
+  x.fillStyle='rgba(5,7,12,.14)';x.fillRect(0,0,w,h);
+  x.fillStyle=getComputedStyle(document.documentElement).getPropertyValue('--accent').trim()||'#0f8';x.font='14px monospace';
+  for(let i=0;i<cols;i++){x.fillText(ch[Math.random()*ch.length|0],i*20,y[i]*20);if(y[i]*20>h&&Math.random()>.975)y[i]=0;y[i]++}}
+ requestAnimationFrame(dr)})();
+document.querySelectorAll('.tilt').forEach(c=>{
+ c.addEventListener('pointermove',e=>{if(e.pointerType!=='mouse')return;const r=c.getBoundingClientRect(),x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;c.style.transform=`rotateY(${x*12}deg) rotateX(${-y*12}deg) translateZ(6px)`});
+ c.addEventListener('pointerleave',()=>c.style.transform='')});
+
+/* ---------- HISTORY ---------- */
+const LAB={hide:'HIDE',unhide:'UNHIDE',spy:'SPY',clean:'CLEAN',phide:'PIC'};
+function addHist(type,text,copy){const h=store.get('de-hist',[]);h.unshift({type,text:String(text).slice(0,300),copy:copy||'',time:Date.now()});store.set('de-hist',h.slice(0,20));renderHist()}
+function fmt(t){const d=new Date(t);return d.toLocaleDateString([], {day:'2-digit',month:'short'})+' '+d.toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'})}
+function renderHist(){const h=store.get('de-hist',[]);$('hist').innerHTML=h.length?h.map((x,i)=>`<div class="hitem" onclick="copyHist(${i})"><span class="htag">${LAB[x.type]||'LOG'}</span><div class="hmid"><p>${esc(x.text)||'(empty)'}</p><small>${fmt(x.time)}</small></div><button class="hdel" onclick="event.stopPropagation();delHist(${i})" aria-label="Delete">✕</button></div>`).join(''):'<div class="hempty">&gt; abhi koi history nahi_</div>'}
+function copyHist(i){const x=store.get('de-hist',[])[i];if(!x)return;const v=x.copy||x.text;if(navigator.clipboard)navigator.clipboard.writeText(v).then(()=>toast('Copied from history!')).catch(()=>toast('Copy failed'));else toast('Copy not supported')}
+function delHist(i){const h=store.get('de-hist',[]);h.splice(i,1);store.set('de-hist',h);renderHist();sfx.back()}
+function clearHist(){store.set('de-hist',[]);renderHist();toast('History cleared')}
+renderHist();
+
+/* ---------- SHARE ---------- */
+document.querySelectorAll('.share[data-src] button').forEach(b=>b.onclick=async()=>{
+ const text=$(b.parentElement.dataset.src).value;if(!text)return toast('Pehle output banayein');const q=encodeURIComponent(text),s=b.dataset.s;
+ if(s==='wa')window.open('https://wa.me/?text='+q,'_blank');
+ else if(s==='tg')window.open('https://t.me/share/url?url=%20&text='+q,'_blank');
+ else if(navigator.share){try{await navigator.share({text})}catch(e){}}
+ else{try{await navigator.clipboard.writeText(text);toast('Copied! Ab kahin bhi paste karein')}catch(e){toast('Share not supported')}}});
+let lastPic=null,lastPicName='dark-empire-secret.png';
+async function sharePic(){if(!lastPic)return toast('Pehle image banayein');
+ try{const blob=await(await fetch(lastPic)).blob(),file=new File([blob],lastPicName,{type:blob.type||'image/png'});
+  if(navigator.canShare&&navigator.canShare({files:[file]}))await navigator.share({files:[file],title:'Dark Empire Stego'});
+  else toast('Is browser mein image share nahi hoti. Download karke bhejein')}catch(e){if(e&&e.name!=='AbortError')toast('Share fail. Download karke bhejein')}}
+
+/* ---------- ZIP (create + read, no library) ---------- */
+const CRCT=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}return t})();
+function crc32(u){let c=~0;for(let i=0;i<u.length;i++)c=CRCT[(c^u[i])&255]^(c>>>8);return(~c)>>>0}
+async function streamBytes(u8,Cls){const s=new Cls('deflate-raw'),w=s.writable.getWriter();w.write(u8);w.close();return new Uint8Array(await new Response(s.readable).arrayBuffer())}
+async function makeZip(name,u8){
+ const nm=new TextEncoder().encode(name);let data=u8,method=0;
+ if(window.CompressionStream){try{const d=await streamBytes(u8,CompressionStream);if(d.length<u8.length){data=d;method=8}}catch(e){}}
+ const crc=crc32(u8),lh=new DataView(new ArrayBuffer(30)),ch=new DataView(new ArrayBuffer(46)),en=new DataView(new ArrayBuffer(22));
+ lh.setUint32(0,0x04034b50,true);lh.setUint16(4,20,true);lh.setUint16(6,0x0800,true);lh.setUint16(8,method,true);lh.setUint16(12,33,true);lh.setUint32(14,crc,true);lh.setUint32(18,data.length,true);lh.setUint32(22,u8.length,true);lh.setUint16(26,nm.length,true);
+ ch.setUint32(0,0x02014b50,true);ch.setUint16(4,20,true);ch.setUint16(6,20,true);ch.setUint16(8,0x0800,true);ch.setUint16(10,method,true);ch.setUint16(14,33,true);ch.setUint32(16,crc,true);ch.setUint32(20,data.length,true);ch.setUint32(24,u8.length,true);ch.setUint16(28,nm.length,true);
+ en.setUint32(0,0x06054b50,true);en.setUint16(8,1,true);en.setUint16(10,1,true);en.setUint32(12,46+nm.length,true);en.setUint32(16,30+nm.length+data.length,true);
+ return new Blob([lh,nm,data,ch,nm,en],{type:'application/zip'})}
+async function unzipImage(file){
+ const buf=await file.arrayBuffer(),dv=new DataView(buf);let e=-1;
+ for(let i=buf.byteLength-22;i>=Math.max(0,buf.byteLength-65600);i--)if(dv.getUint32(i,true)===0x06054b50){e=i;break}
+ if(e<0)return null;let p=dv.getUint32(e+16,true);const n=dv.getUint16(e+10,true);
+ for(let k=0;k<n;k++){
+  if(dv.getUint32(p,true)!==0x02014b50)break;
+  const method=dv.getUint16(p+10,true),cs=dv.getUint32(p+20,true),nl=dv.getUint16(p+28,true),el=dv.getUint16(p+30,true),cl=dv.getUint16(p+32,true),lho=dv.getUint32(p+42,true);
+  const name=new TextDecoder().decode(new Uint8Array(buf,p+46,nl));p+=46+nl+el+cl;
+  const m=name.match(/\.(png|jpe?g|webp|bmp)$/i);if(!m)continue;
+  const start=lho+30+dv.getUint16(lho+26,true)+dv.getUint16(lho+28,true);let raw=new Uint8Array(buf,start,cs);
+  if(method===8){if(!window.DecompressionStream)return null;raw=await streamBytes(raw,DecompressionStream)}
+  else if(method!==0)return null;
+  const ext=m[1].toLowerCase(),mime=ext==='jpg'||ext==='jpeg'?'image/jpeg':ext==='png'?'image/png':'image/'+ext;
+  return new File([raw],name.split('/').pop(),{type:mime})}
+ return null}
+let zipCache=null;
+async function buildZip(){
+ if(!lastPic)throw new Error('no pic');
+ if(zipCache&&zipCache.src===lastPic)return zipCache.file;
+ const blob=await(await fetch(lastPic)).blob(),u8=new Uint8Array(await blob.arrayBuffer()),z=await makeZip(lastPicName,u8);
+ const file=new File([z],lastPicName.replace(/\.[^.]+$/,'')+'.zip',{type:'application/zip'});
+ zipCache={src:lastPic,file};
+ const kb=x=>(x/1024).toFixed(1)+' KB';$('zip-info').innerHTML=`📦 <b>${esc(file.name)}</b> • Image ${kb(u8.length)} → ZIP ${kb(file.size)}`;
+ return file}
+async function dlZip(ev){ev.preventDefault();try{const f=await buildZip(),u=URL.createObjectURL(f),a=document.createElement('a');a.href=u;a.download=f.name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);sfx.ok();toast('ZIP ready!')}catch(e){fail('Pehle image banayein')}}
+async function shareZip(){try{const f=await buildZip();
+ if(navigator.canShare&&navigator.canShare({files:[f]}))await navigator.share({files:[f],title:'Dark Empire Stego'});
+ else{await dlZip({preventDefault(){}});toast('ZIP download ho gayi. Ab WhatsApp/Telegram mein Document ki tarah bhejein')}}
+ catch(e){if(e&&e.name==='AbortError')return;fail('Pehle image banayein')}}
+
+/* ---------- API + ACTIONS ---------- */
+function copyValue(id){const el=$(id);el.select();(navigator.clipboard?navigator.clipboard.writeText(el.value):Promise.reject()).then(()=>toast('Copied to clipboard!')).catch(()=>{try{document.execCommand('copy');toast('Copied!')}catch(e){}})}
+async function callApi(p,btn){const o=btn.textContent;btn.disabled=true;btn.textContent='PROCESSING...';
+ try{const r=await fetch(API_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(p)});return await r.json()}
+ catch(e){return{status:false,error:'Network Error: '+e.message}}finally{btn.disabled=false;btn.textContent=o}}
+const f2b=f=>new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(r.result);r.onerror=rej;r.readAsDataURL(f)});
+const fail=m=>{sfx.err();toast(m)};
+async function runEncode(b){const cover=$('enc-cover').value.trim(),secret=$('enc-secret').value.trim();if(!cover||!secret)return fail('Cover aur Secret dono likhein!');
+ const d=await callApi({action:'encode',cover,secret},b);
+ if(d.status){$('enc-output').value=d.result;$('enc-result').classList.add('show');sfx.ok();addHist('hide',cover,d.result)}else fail(d.error||'Error')}
+async function runDecode(b){const text=$('dec-input').value;if(!text)return fail('Text paste karein!');
+ const d=await callApi({action:'decode',text},b),o=$('dec-result');o.classList.add('show');
+ if(d.status){sfx.ok();addHist('unhide',d.secret);o.innerHTML=`<div class="badge ok">SECRET FOUND</div><div class="secret">${esc(d.secret)}</div>`}
+ else{sfx.err();o.innerHTML=`<div class="badge bad">NOT FOUND</div><p class="line">${esc(d.message||d.error)}</p>`}}
+async function runDetect(b){const text=$('det-input').value;if(!text)return fail('Scan ke liye text paste karein!');
+ const d=await callApi({action:'detect',text},b),o=$('det-result');o.classList.add('show');
+ if(!d.status){sfx.err();o.innerHTML=`<div class="badge bad">ERROR</div><p class="line">${esc(d.error)}</p>`;return}
+ d.spy_detected?sfx.err():sfx.ok();addHist('spy',`${d.risk_level} • ${d.hidden_char_count} hidden chars`);
+ let h=`<div class="badge ${d.spy_detected?'bad':'ok'}">${esc(d.risk_level)}</div><div class="line">Hidden Characters: <b>${d.hidden_char_count}</b></div>`;
+ if(d.detected_unicodes&&d.detected_unicodes.length)h+=`<div class="line">Unicodes: <b>${d.detected_unicodes.map(esc).join(', ')}</b></div>`;
+ if(d.auto_decoded_preview)h+=`<div class="line" style="margin-top:8px">Decoded Secret: <b style="color:var(--accent)">${esc(d.auto_decoded_preview)}</b></div>`;
+ o.innerHTML=h}
+async function runClean(b){const text=$('cln-input').value;if(!text)return fail('Text paste karein!');
+ const d=await callApi({action:'clean',text},b);
+ if(d.status){$('cln-meta').textContent=`REMOVED ${d.removed_hidden_chars} HIDDEN CHARS`;$('cln-output').value=d.clean_text;$('cln-result').classList.add('show');sfx.ok();addHist('clean',d.clean_text)}else fail(d.error||'Error')}
+async function runPicEncode(b){const f=$('pic-enc-file').files[0],secret=$('pic-enc-secret').value.trim();if(!f||!secret)return fail('Image aur Secret dono dein!');
+ if(f.size>3*1024*1024)return fail('Image 3MB se chhoti honi chahiye!');
+ const image_base64=await f2b(f),d=await callApi({action:'pic_encode',image_base64,secret},b);
+ if(d.status){lastPic=d.image_base64;lastPicName='dark-empire-secret-'+f.name;const l=$('pic-download-link');l.href=d.image_base64;l.download=lastPicName;$('pic-enc-result').classList.add('show');sfx.ok();addHist('phide','Image: '+f.name)}else fail(d.error||'Error')}
+async function runPicDecode(b){let f=$('pic-dec-file').files[0];if(!f)return fail('Image select karein!');
+ if(/\.zip$/i.test(f.name)||f.type==='application/zip'||f.type==='application/x-zip-compressed'){try{const z=await unzipImage(f);if(!z)return fail('ZIP mein image nahi mili');f=z}catch(e){return fail('ZIP read nahi ho saki')}}
+ const image_base64=await f2b(f),d=await callApi({action:'pic_decode',image_base64},b),o=$('pic-dec-result');o.classList.add('show');
+ if(d.status){sfx.ok();addHist('unhide',d.secret);o.innerHTML=`<div class="badge ok">HIDDEN DATA FOUND</div><div class="secret">${esc(d.secret)}</div>`}
+ else{sfx.err();o.innerHTML=`<div class="badge bad">NOT FOUND</div><p class="line">${esc(d.message||d.error)}</p>`}}
+</script>
+</body>
+</html>
